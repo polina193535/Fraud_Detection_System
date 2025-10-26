@@ -1,0 +1,536 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Transaction Results</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Навигация */
+        .main-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0;
+        }
+
+        .nav-link {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: rgba(255,255,255,0.1);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Контейнер и контент (как на первой странице) */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px; /* общий отступ */
+        }
+
+        h1 {
+            color: #333;
+            text-align: left;
+            margin: 0 0 20px 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .results-container {
+            margin: 20px 0;
+        }
+
+        .filter-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar label {
+            margin-right: 10px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-bar select, .filter-bar input {
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .result-card {
+            border: 1px solid #ddd;
+            margin: 10px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .result-header {
+            padding: 15px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-content {
+            padding: 15px;
+        }
+
+        .decision-alert {
+            background: #fff7f7;
+            border-left: 4px solid #f44336;
+        }
+
+        .decision-ok {
+            background: #f7fff9;
+            border-left: 4px solid #4caf50;
+        }
+
+        .ml-score {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-high { color: #d32f2f; }
+        .score-medium { color: #f57c00; }
+        .score-low { color: #388e3c; }
+
+
+
+        .rule-tag {
+            display: inline-block;
+            background: #2196f3;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        /* Progress bar styles */
+        .progress-container {
+            background: #ddd;
+            height: 8px;
+            border-radius: 4px;
+            width: 100px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-high {
+            background: #d32f2f;
+        }
+
+        .progress-medium {
+            background: #f57c00;
+        }
+
+        .progress-low {
+            background: #388e3c;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .no-results h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .no-results a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .no-results a:hover {
+            text-decoration: underline;
+        }
+
+        /* Dropdown (как в первом) */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle { cursor: pointer; }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;
+            padding-top: 5px;
+        }
+
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover { display: block; }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .footer a { color: #667eea; text-decoration: none; font-weight: 600; }
+        .footer a:hover { text-decoration: underline; }
+
+
+
+    </style>
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="nav-links">
+            <a href="/" class="nav-link{% if request.path == '/' %} active{% endif %}">🏠 Home</a>
+            <a href="/admin/rules" class="nav-link{% if request.path.startswith('/admin/rules') %} active{% endif %}">📋 Rules</a>
+            <a href="/admin/transactions" class="nav-link{% if request.path.startswith('/admin/transactions') %} active{% endif %}">💰 Transactions</a>
+            <a href="/admin/results" class="nav-link{% if request.path.startswith('/admin/results') %} active{% endif %}">📊 Results</a>
+            <a href="/metrics" class="nav-link{% if request.path.startswith('/metrics') %} active{% endif %}">📊 Metrics</a>
+
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+                <div class="dropdown-menu">
+                    <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                    <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                    <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                    <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="content-wrapper">
+            <h1>Transaction Results</h1>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div style="color: #d32f2f; font-weight: 600;">🚨 Alerts</div>
+                    <div class="stat-number" style="color: #d32f2f;" id="alert-count">
+                        {{ results|selectattr("final_decision", "equalto", "ALERT")|list|length }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div style="color: #388e3c; font-weight: 600;">✅ Clean</div>
+                    <div class="stat-number" style="color: #388e3c;" id="clean-count">
+                        {{ results|selectattr("final_decision", "equalto", "OK")|list|length }}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div style="color: #f57c00; font-weight: 600;">📊 Avg ML Score</div>
+                    <div class="stat-number" style="color: #f57c00;" id="avg-score">
+                        {% set scores = results|selectattr("ml_score")|map(attribute="ml_score")|list %}
+                        {% if scores %}
+                            {{ "%.2f"|format(scores|sum / scores|length) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div style="color: #2196f3; font-weight: 600;">📈 Total Processed</div>
+                    <div class="stat-number" style="color: #2196f3;">{{ results|length }}</div>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <label>Filter by decision:
+                    <select id="decision_filter" onchange="filterResults()">
+                        <option value="">All Results</option>
+                        <option value="ALERT">🚨 Alerts Only</option>
+                        <option value="OK">✅ Clean Only</option>
+                    </select>
+                </label>
+
+                <label>ML Score range:
+                    <select id="score_filter" onchange="filterResults()">
+                        <option value="">All Scores</option>
+                        <option value="high">High Risk (≥ 0.7)</option>
+                        <option value="medium">Medium Risk (0.4 - 0.7)</option>
+                        <option value="low">Low Risk (&lt; 0.4)</option>
+                    </select>
+                </label>
+
+
+                <label style="margin-left: auto;">
+                    <input type="checkbox" id="recent_only" onchange="filterResults()" style="margin-right: 5px;"> Show last 24h only
+                </label>
+            </div>
+
+            <div class="results-container">
+                {% for r in results %}
+                <div class="result-card {{ 'decision-alert' if r.final_decision == 'ALERT' else 'decision-ok' }}"
+                     data-decision="{{ r.final_decision }}"
+                     data-score="{{ r.ml_score or 0 }}"
+                     data-processed="{{ r.processed_at.isoformat() }}">
+
+                    <div class="result-header">
+                        <div>
+                            <strong>
+                                {% if r.final_decision == 'ALERT' %}
+                                    🚨 FRAUD ALERT
+                                {% else %}
+                                    ✅ CLEAN TRANSACTION
+                                {% endif %}
+                            </strong>
+                            <span style="margin-left: 15px; color: #666;">
+                                Transaction: {{ r.transaction_id[:8] }}...
+                            </span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 12px; color: #666;">
+                                {{ r.processed_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </div>
+                            {% if r.ml_score %}
+                            <div class="ml-score {% if r.ml_score >= 0.7 %}score-high{% elif r.ml_score >= 0.4 %}score-medium{% else %}score-low{% endif %}">
+                                Risk: {{ "%.2f"|format(r.ml_score) }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="result-content">
+                        {% if r.triggered_rules %}
+                        <div style="margin-bottom: 15px;">
+                            <strong>Triggered Rules:</strong><br>
+                            {% for rule in r.triggered_rules %}
+                                <div style="margin: 5px 0; padding: 8px; background: rgba(255,255,255,0.7); border-radius: 4px;">
+                                    <span class="rule-tag">{{ rule.rule_name }}</span>
+                                    <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                                        {{ rule.reason }}
+                                    </div>
+                                    {% if rule.ml_score %}
+                                        <div style="font-size: 12px; color: #999;">
+                                            ML Score: {{ rule.ml_score }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                            <div>
+                                <a href="/admin/transactions/{{ r.transaction_id }}" style="text-decoration: none; color: #2196f3; font-weight: 500;">
+                                    View Transaction Details →
+                                </a>
+                            </div>
+                            {% if r.ml_score %}
+                            <div class="progress-container">
+                                <div class="progress-bar {% if r.ml_score >= 0.7 %}progress-high{% elif r.ml_score >= 0.4 %}progress-medium{% else %}progress-low{% endif %}"
+                                     data-width="{{ (r.ml_score * 100)|round }}"></div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+
+            {% if not results %}
+            <div class="no-results">
+                <h3>No results found</h3>
+                <p>No transactions have been processed yet.</p>
+                <a href="/admin/transactions">View Transactions →</a>
+            </div>
+            {% endif %}
+
+            <div class="footer">
+                <p>
+                    💡 <strong>Quick Start:</strong><br>
+                    POST transactions to <code>/transactions</code> endpoint<br>
+                    <a href="/docs" target="_blank">📖 API Documentation</a> |
+                    <a href="/metrics" target="_blank">📊 Prometheus Metrics</a> |
+                    <a href="/admin/export/transactions.csv" download>📥 Export CSV</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+<script>
+function filterResults() {
+    const decisionFilter = document.getElementById('decision_filter').value;
+    const scoreFilter = document.getElementById('score_filter').value;
+    const recentOnly = document.getElementById('recent_only').checked;
+    const cards = document.querySelectorAll('.result-card');
+
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        let shouldShow = true;
+
+        // Decision filter
+        if (decisionFilter && card.dataset.decision !== decisionFilter) {
+            shouldShow = false;
+        }
+
+        // Score filter
+        if (scoreFilter && card.dataset.score) {
+            const score = parseFloat(card.dataset.score);
+            if (scoreFilter === 'high' && score < 0.7) shouldShow = false;
+            if (scoreFilter === 'medium' && (score < 0.4 || score >= 0.7)) shouldShow = false;
+            if (scoreFilter === 'low' && score >= 0.4) shouldShow = false;
+        }
+
+        // Recent filter
+        if (recentOnly) {
+            const processedAt = new Date(card.dataset.processed);
+            if (processedAt < twentyFourHoursAgo) shouldShow = false;
+        }
+
+        card.style.display = shouldShow ? 'block' : 'none';
+        if (shouldShow) visibleCount++;
+    });
+
+    // Update visible total (last stat card)
+    const totalElement = document.querySelector('.stat-card:last-child .stat-number');
+    if (totalElement) {
+        totalElement.textContent = visibleCount;
+    }
+}
+
+// Set progress bar widths on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBars = document.querySelectorAll('.progress-bar[data-width]');
+    progressBars.forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+    });
+});
+
+// Auto-refresh every 30 seconds (preserve)
+// note: keep this if you want auto reload
+setInterval(() => {
+    if (!document.hidden) {
+        window.location.reload();
+    }
+}, 30000);
+</script>
+</body>
+</html>

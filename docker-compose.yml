@@ -1,0 +1,140 @@
+services:
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}          
+      POSTGRES_USER: ${POSTGRES_USER}       
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}  
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      POSTGRES_HOST: postgres  
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis  
+      REDIS_PORT: ${REDIS_PORT}
+      PROMETHEUS_MULTIPROC_DIR: /app/metrics_data
+    volumes:
+      - ./app:/app/app
+      - metrics-data:/app/metrics_data
+    command: >
+      bash -lc "
+        echo '⏳ Ждём Postgres...' &&
+        until pg_isready -h postgres -p ${POSTGRES_PORT} -U ${POSTGRES_USER}; do sleep 1; done &&
+        echo '✅ Postgres готов' &&
+        echo '🔄 Запускаем миграции...' &&
+        alembic -c /app/alembic.ini upgrade head &&
+        echo '✅ Миграции применены' &&
+        echo '📋 Загружаем правила...' &&
+        python -m app.seed_rules &&
+        echo '✅ Правила загружены' &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    build: .
+    restart: always
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT}
+      PROMETHEUS_MULTIPROC_DIR: /app/metrics_data
+      APP_BASE_URL: http://app:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      NOTIFY_MIN_LEVEL_TELEGRAM: ${NOTIFY_MIN_LEVEL_TELEGRAM}
+      NOTIFY_MIN_LEVEL_EMAIL: ${NOTIFY_MIN_LEVEL_EMAIL}
+      DEDUP_TTL_SECONDS: ${DEDUP_TTL_SECONDS}
+    volumes:
+      - ./app:/app/app
+      - metrics-data:/app/metrics_data
+    command: bash -lc "python app/worker.py"
+    depends_on:
+      app:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus/
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    depends_on:
+      app:
+        condition: service_started
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_SECURITY_COOKIE_SAMESITE=none
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:
+  metrics-data:
+  prometheus-data:
+  grafana-data:

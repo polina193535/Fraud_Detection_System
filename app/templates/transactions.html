@@ -1,0 +1,332 @@
+<!doctype html>
+<html>
+<head>
+    <title>Transactions Admin</title>
+    <meta charset="utf-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .main-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-links { display: flex; gap: 0; }
+        .nav-link {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: rgba(255,255,255,0.1);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-toggle { cursor: pointer; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;
+            padding-top: 5px;
+        }
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover { display: block; }
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { border-radius: 0 0 8px 8px; }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: left;
+            margin: 0 0 20px 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .filter-container {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .filter-container label {
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .filter-container input, .filter-container select {
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .export-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(40,167,69,0.2);
+        }
+        .export-btn:hover {
+            background: #218838;
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40,167,69,0.3);
+        }
+
+        table {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 600;
+            padding: 12px 8px;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .tx_row:hover { background: #f8f9fa; }
+
+        .status-received { color: blue; font-weight: bold; }
+        .status-processed { color: green; font-weight: bold; }
+        .status-alerted { color: red; font-weight: bold; }
+        .status-failed { color: darkred; font-weight: bold; }
+        .status-processing { color: orange; font-weight: bold; }
+
+        .pagination {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .pagination a {
+            margin: 0 5px;
+            padding: 10px 16px;
+            text-decoration: none;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+        .pagination a:hover {
+            background: #e9ecef;
+            color: #495057;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+<nav class="main-nav">
+    <div class="nav-links">
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link {% if '/admin/rules' in request.path %}active{% endif %}">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link {% if '/admin/transactions' in request.path %}active{% endif %}">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link {% if '/admin/results' in request.path %}active{% endif %}">📊 Results</a>
+        <a href="/metrics" class="nav-link">📊 Metrics</a>
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="content-wrapper">
+        <h1>Transactions</h1>
+
+        <div class="filter-container">
+            <label>Filter by status: 
+                <select id="status_filter" onchange="applyFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="RECEIVED">Received</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="PROCESSED">Processed</option>
+                    <option value="ALERTED">Alerted</option>
+                    <option value="FAILED">Failed</option>
+                </select>
+            </label>
+            <label>Search: 
+                <input type="text" id="search_input" placeholder="Search by account, ID...">
+            </label>
+            <label>
+                <input type="checkbox" id="alerts_only" style="margin-right: 5px;"> Show alerts only
+            </label>
+        </div>
+
+        <div style="margin: 15px 0; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/admin/export/transactions.csv" download class="export-btn">📥 Export Transactions CSV</a>
+            <span style="color: #666; font-weight: 500;">Total: <span id="total_count">{{ transactions|length }}</span> transactions</span>
+        </div>
+
+        <table border="1" id="tx_table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Amount</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Status</th>
+                    <th>Triggered Rules</th>
+                    <th>Timestamp</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr class="tx_row" data-status="{{ t.status.name }}" data-has-alerts="{{ 'true' if t.results and t.results[0].final_decision == 'ALERT' else 'false' }}">
+                    <td>{{ t.id[:8] }}...</td>
+                    <td style="text-align: right; font-weight: 500;">{{ t.amount }} {{ t.currency }}</td>
+                    <td>{{ t.from_account }}</td>
+                    <td>{{ t.to_account }}</td>
+                    <td>
+                        <span class="status-{{ t.status.name.lower() }}">
+                            {{ t.status.name }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if t.results %}
+                            {% for r in t.results %}
+                                {% for rule in r.triggered_rules %}
+                                    <span style="background: #ffebee; padding: 3px 6px; border-radius: 4px; margin: 1px; font-size: 12px; border: 1px solid #ffcdd2;">
+                                        {{ rule.rule_name }}
+                                    </span>
+                                {% endfor %}
+                            {% endfor %}
+                        {% else %}
+                            <span style="color: #999;">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: monospace; font-size: 13px;">{{ t.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td>
+                        <a href="/admin/transactions/{{ t.id }}" style="color: #007bff; text-decoration: none; font-weight: 500;">Details</a>
+                        {% if t.results and t.results[0].final_decision == 'ALERT' %}
+                            | <span style="color: red; font-weight: bold;">🚨 ALERT</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {% if has_prev %}
+                <a href="?page={{ page - 1 }}{% if current_status %}&status={{ current_status }}{% endif %}">← Previous</a>
+            {% endif %}
+            <span style="margin: 0 15px; font-weight: 500;">Page {{ page }}{% if total %} ({{ total }} total){% endif %}</span>
+            {% if has_next %}
+                <a href="?page={{ page + 1 }}{% if current_status %}&status={{ current_status }}{% endif %}">Next →</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const searchTerm = document.getElementById('search_input').value.toLowerCase();
+    const alertsOnly = document.getElementById('alerts_only').checked;
+    const statusFilter = document.getElementById('status_filter').value;
+    const rows = document.querySelectorAll('.tx_row');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const statusMatch = !statusFilter || row.dataset.status === statusFilter;
+        const cells = row.cells;
+        const searchMatch = searchTerm === '' ||
+            cells[0].textContent.toLowerCase().includes(searchTerm) ||
+            cells[2].textContent.toLowerCase().includes(searchTerm) ||
+            cells[3].textContent.toLowerCase().includes(searchTerm);
+        const alertMatch = !alertsOnly || row.dataset.hasAlerts === 'true';
+        const shouldShow = statusMatch && searchMatch && alertMatch;
+        row.style.display = shouldShow ? '' : 'none';
+        if (shouldShow) visibleCount++;
+    });
+
+    document.getElementById('total_count').textContent = visibleCount;
+}
+
+document.getElementById('search_input').addEventListener('input', applyFilters);
+document.getElementById('alerts_only').addEventListener('change', applyFilters);
+document.getElementById('status_filter').addEventListener('change', applyFilters);
+
+setInterval(() => {
+    if (document.hidden) return;
+    const currentUrl = new URL(window.location);
+    if (!currentUrl.searchParams.get('no_refresh')) {
+        window.location.reload();
+    }
+}, 10000);
+</script>
+</body>
+</html>
