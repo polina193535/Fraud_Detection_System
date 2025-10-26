@@ -1,0 +1,307 @@
+<!doctype html>
+<html>
+<head>
+    <title>Fraud Detection System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Навигация */
+        .main-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 0;
+        }
+        
+        .nav-link {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: rgba(255,255,255,0.1);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-toggle { cursor: pointer; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;
+            padding-top: 5px;
+        }
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover { display: block; }
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { border-radius: 0 0 8px 8px; }
+        
+        /* Заголовок */
+        /* Заголовок - КАК НА ДРУГИХ СТРАНИЦАХ */
+        h1 {
+            color: white;
+            text-align: center;  
+            margin: 0 0 30px 0;
+            font-size: 24px;              /* ✅ Уменьшить размер */
+            font-weight: 500;             /* ✅ Уменьшить толщину */
+            font-family: inherit;         /* ✅ Наследовать шрифт от body */
+            text-shadow: none;            /* ✅ Убрать тень */
+        }
+        
+        /* Контент */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .card-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .stats {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .stats h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 5px;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .footer code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+<nav class="main-nav">
+    <div class="nav-links">
+        <a href="/" class="nav-link active">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/metrics" class="nav-link">📊 Metrics</a>
+        
+        <!-- Dropdown для админских функций -->
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<h1>🛡️ Fraud Detection System</h1>
+
+<div class="container">
+    <div class="content-wrapper">
+        <div class="content">
+            <div class="cards">
+                <a href="/admin/rules" class="card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Rules Management</div>
+                    <div class="card-desc">Create, edit and manage fraud detection rules (Threshold, Pattern, ML, Composite)</div>
+                </a>
+                
+                <a href="/admin/transactions" class="card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Transactions</div>
+                    <div class="card-desc">View all processed transactions with filtering and search capabilities</div>
+                </a>
+                
+                <a href="/admin/results" class="card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-title">Results & Analytics</div>
+                    <div class="card-desc">Review fraud alerts, ML scores, and decision analytics</div>
+                </a>
+                
+                <a href="/admin/models/upload" class="card">
+                    <div class="card-icon">🤖</div>
+                    <div class="card-title">ML Model Management</div>
+                    <div class="card-desc">Upload and manage fraud detection ML models with hot-reload support</div>
+                </a>
+            </div>
+            
+            <div class="stats">
+                <h3>System Status</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_rules }}</div>
+                        <div class="stat-label">Active Rules</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_transactions }}</div>
+                        <div class="stat-label">Total Transactions</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.total_alerts }}</div>
+                        <div class="stat-label">Fraud Alerts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.alert_rate }}%</div>
+                        <div class="stat-label">Alert Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>
+                💡 <strong>Quick Start:</strong><br>
+                POST transactions to <code>/transactions</code> endpoint<br>
+                <a href="/docs" target="_blank">📖 API Documentation</a> | 
+                <a href="/metrics" target="_blank">📊 Prometheus Metrics</a> | 
+                <a href="/admin/export/transactions.csv" download>📥 Export CSV</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

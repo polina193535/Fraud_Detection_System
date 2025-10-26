@@ -1,0 +1,46 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environment
+venv/
+ENV/
+env/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+.ipynb_checkpoints
+
+# Logs
+*.log
+
+# Database
+*.sqlite3
+
+# Docker files
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Metrics data (будет создана в контейнере)
+metrics_data/
+
+# Bat scripts (только для Windows, не нужны в контейнере)
+*.bat
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Test files
+test_*.py

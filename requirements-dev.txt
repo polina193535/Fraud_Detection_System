@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Dev / Testing
+pytest>=7.4,<8.0
+httpx>=0.24,<1.0
+coverage>=7.3,<8.0
+uvicorn>=0.24,<1.0

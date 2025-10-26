@@ -1,0 +1,247 @@
+<!doctype html>
+<html>
+<head>
+    <title>Upload ML Model</title>
+    <meta charset="utf-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .main-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-links { display: flex; gap: 0; }
+        .nav-link {
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: rgba(255,255,255,0.1);
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+        .nav-link.active {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-toggle { cursor: pointer; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            z-index: 1000;
+            margin-top: 0;
+            padding-top: 5px;
+        }
+        .dropdown:hover .dropdown-menu,
+        .dropdown-menu:hover { display: block; }
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+        }
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        .dropdown-item:first-child { border-radius: 8px 8px 0 0; }
+        .dropdown-item:last-child { border-radius: 0 0 8px 8px; }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .content-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: left;
+            margin: 0 0 20px 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .info-box h4 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+        }
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #666;
+        }
+        .info-box li {
+            margin: 5px 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-upload {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        /* Сообщения */
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+            font-weight: 500;
+            animation: fadeIn 0.3s ease;
+        }
+        .message-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #dc3545;
+            font-weight: 500;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<nav class="main-nav">
+    <div class="nav-links">
+        <a href="/" class="nav-link">🏠 Home</a>
+        <a href="/admin/rules" class="nav-link">📋 Rules</a>
+        <a href="/admin/transactions" class="nav-link">💰 Transactions</a>
+        <a href="/admin/results" class="nav-link">📊 Results</a>
+        <a href="/metrics" class="nav-link">📊 Metrics</a>
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-toggle active">⚙️ Admin ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin/models/upload" class="dropdown-item" style="background: #f0f0f0;">🤖 Upload ML Model</a>
+                <a href="/admin/export/transactions.csv" class="dropdown-item" download>📥 Export Transactions</a>
+                <a href="/admin/export/rules.csv" class="dropdown-item" download>📥 Export Rules</a>
+                <a href="/docs" class="dropdown-item" target="_blank">📖 API Docs</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="content-wrapper">
+        <h1>🤖 Upload ML Model</h1>
+        <p style="color: #666; margin-bottom: 30px;">Upload a new fraud detection model (.pkl file) to update the system</p>
+        
+        {% if message %}
+            <div class="{% if 'Error' in message or '❌' in message %}message-error{% else %}message-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endif %}
+        
+        <div class="info-box">
+            <h4>📋 Requirements:</h4>
+            <ul>
+                <li>Model must be a pickled scikit-learn model</li>
+                <li>File format: <code>.pkl</code></li>
+                <li>Model should accept 4 features: amount, hour_of_day, is_weekend, account_age_days</li>
+                <li>Version format: <code>1.0</code>, <code>2.1</code>, etc.</li>
+            </ul>
+        </div>
+        
+        <form action="/admin/models/upload" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Model Version:</label>
+                <input type="text" name="version" required placeholder="e.g., 2.0" pattern="[0-9]+\.[0-9]+">
+            </div>
+            <div class="form-group">
+                <label>Model File (.pkl):</label>
+                <input type="file" name="file" accept=".pkl" required>
+            </div>
+            <button type="submit" class="btn-upload">📤 Upload Model</button>
+        </form>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="/admin/rules" style="color: #667eea; text-decoration: none; font-weight: 500;">← Back to Rules</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
