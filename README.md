@@ -10,9 +10,9 @@
 
 ```bash
 # Клонировать репозиторий
-git clone https://git.codenrock.com/it-one-cup-code-analyst-1568/cnrprod1760717702-team-89285/repozitorij-dlya-raboty-7408
+git clone https://github.com/polina193535/Fraud_Detection_System
 
-cd fraud-detection-system
+cd Fraud_Detection_System
 
 # Скопировать .env (опционально)
 cp .env.example .env
